@@ -88,10 +88,12 @@ export async function writeReport(
         };
       }
     } catch (err) {
-      // Status and type only: never the request (it holds the digest) or the key.
+      // Status, type and Anthropic's reason only: never the request (it holds the digest) or the key.
       if (err instanceof Anthropic.APIError) {
+        // Anthropic's own explanation ("credit balance is too low", "model not found"…):
+        // it never contains the key or the request.
         opts.log.warn(
-          { status: err.status, type: err.name },
+          { status: err.status, type: err.name, reason: apiReason(err) },
           'report: AI call failed; plain report instead',
         );
       } else {
@@ -103,6 +105,13 @@ export async function writeReport(
     }
   }
   return { text: plainReport(digest), model: null, inputTokens: null, outputTokens: null };
+}
+
+/** The message inside an API error body, e.g. "Your credit balance is too low…". */
+export function apiReason(err: { error?: unknown; message: string }): string {
+  const body = err.error as { error?: { message?: unknown } } | undefined;
+  const message = typeof body?.error?.message === 'string' ? body.error.message : err.message;
+  return message.replace(/sk-ant-[\w-]+/g, '[key]').slice(0, 300);
 }
 
 // --- The dashboard's own version -------------------------------------------------------------
@@ -165,7 +174,9 @@ export function plainReport(d: ReportDigest): ReportText {
 
   const h = d.heating as { boilerMinutes?: number; period?: string } | null;
   if (h?.boilerMinutes !== undefined)
-    highlights.push(`Boiler on for ${h.boilerMinutes} min (${h.period}).`);
+    highlights.push(
+      `Boiler on for ${h.boilerMinutes} min ${h.period?.startsWith('yesterday') ? 'yesterday' : 'over the last 7 days'}.`,
+    );
 
   const open = d.alerts.filter((a) => a.ended === null);
   for (const a of open.slice(0, 3)) attention.push(a.what.replace(' · ', ': '));

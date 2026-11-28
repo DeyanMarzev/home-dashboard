@@ -9,7 +9,13 @@ import type { Config } from '../config.js';
 import { buildServer } from '../server.js';
 import type { ReportDigest } from './digest.js';
 import { reportKindFor } from './service.js';
-import { plainReport, SYSTEM_PROMPT, writeReport, type ReportModelClient } from './writer.js';
+import {
+  apiReason,
+  plainReport,
+  SYSTEM_PROMPT,
+  writeReport,
+  type ReportModelClient,
+} from './writer.js';
 
 const log = pino({ level: 'silent' }) as unknown as FastifyBaseLogger;
 
@@ -67,7 +73,7 @@ describe('plainReport (no AI)', () => {
         'Kitchen: CO₂ above 1000 ppm for 95 min (peak 1340 ppm).',
         'Rooms ranged 17.2–21.4 °C over the last 24 hours.',
         'Energy on 2026-11-29: 9.8 kWh electricity, 41.2 kWh gas (£5.12).',
-        'Boiler on for 212 min (yesterday (2026-11-29)).',
+        'Boiler on for 212 min yesterday.',
       ],
       attention: ['Bins tomorrow: Green, Black.'],
       tip: null,
@@ -141,6 +147,35 @@ describe('writeReport', () => {
       const out = await writeReport(digest(), { client: fake(respond), model: 'm', log });
       expect(out).toEqual({ text: plain, model: null, inputTokens: null, outputTokens: null });
     }
+  });
+
+  it("logs Anthropic's reason for an API error, never a key", () => {
+    const err = new Anthropic.BadRequestError(
+      400,
+      {
+        type: 'error',
+        error: {
+          type: 'invalid_request_error',
+          message: 'Your credit balance is too low to access the Anthropic API.',
+        },
+      },
+      undefined,
+      new Headers(),
+    );
+    expect(apiReason(err)).toBe('Your credit balance is too low to access the Anthropic API.');
+    const leaky = new Anthropic.AuthenticationError(
+      401,
+      {
+        type: 'error',
+        error: {
+          type: 'authentication_error',
+          message: 'invalid x-api-key sk-ant-api03-abc_DEF-123',
+        },
+      },
+      undefined,
+      new Headers(),
+    );
+    expect(apiReason(leaky)).toBe('invalid x-api-key [key]');
   });
 
   it('writes the plain report without an API key', async () => {
