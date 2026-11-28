@@ -12,7 +12,6 @@ Not decided yet. Claude Code: when you reach a milestone that depends on one of 
 | 12 | Build images in CI (GitHub Actions, `linux/arm64`) or keep building on the Pi? | M10 | Building on the Pi works but is slow. |
 | 13 | Are the default alert thresholds and defaults right? `docs/09` §3: CO₂ warning 1000 ppm / 15 min, urgent 1500 ppm / 10 min, clear 900; room cold 14 °C / 10 °C; humidity 70 % / 80 % off by default; Pi CPU 75 / 80 °C. `docs/10`: vacuum not charging (everyone), vacuum battery below 50 % for 6 h (everyone); weather warnings yellow and above (everyone, amber/red are urgent); new network device (admins only). | M11 | Build with these; the owner can change them later in Settings → Alert thresholds without a deploy. |
 | 14 | Contact email for `VAPID_SUBJECT` (sent to push services, never shown to users). | M11 | Usually the owner's email. Ask when M11 gets there. |
-| 15 | Does the owner want the external "Pi is down" check (healthchecks.io or similar), and how should it reach them (email, other)? | M11 step 6 | Optional; off when `HEALTHCHECK_PING_URL` is empty. Ask when M11 gets there. |
 | 16 | How long should a Cloudflare Access sign-in last on phones before people have to log in again? | M11 | Set on the Access application (`docs/06` §5). Doesn't affect notification delivery. Ask when M11 gets there. |
 
 ## Decided
@@ -38,3 +37,4 @@ Not decided yet. Claude Code: when you reach a milestone that depends on one of 
 | 22 | Vacuum notifications | Notify for "not charging" (raised within an hour of the robot being found off its dock); keep "battery below 50 % for 6 h" as a backup (21 Nov 2026). `docs/10` §3. |
 | 23 | Wi-Fi page's per-device table (router names, signal; M9) | Stays visible to everyone; only the new-device card (`docs/10` §5) is admin-only (21 Nov 2026). |
 | 24 | Morning report | 07:00 daily, weekly instead on Sundays; written by Claude Haiku 5.5 to start; admins by default, switchable off; network facts are counts and speeds only (28 Nov 2026). `docs/11-reports.md`. |
+| 25 | "Pi is down" check (was #15) | Yes: a message when the Pi goes silent, through healthchecks.io (the owner picks email, Telegram or a phone app there), after about 15 minutes (28 Nov 2026). `docs/06` § 11. |

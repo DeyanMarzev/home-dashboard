@@ -21,6 +21,7 @@ import { EnvError, loadCollectorEnv, type CollectorEnv } from './env.js';
 import { describeError } from './errors.js';
 import { checkLateSources, lateMessage, SOURCE_LATE, type LateStore } from './late-check.js';
 import { PullLoop } from './pull-loop.js';
+import { CHECK_IN_MS, checkIn, checkInHost } from './watchdog.js';
 import { startPushSource } from './push-runner.js';
 import { collectors } from './sources/index.js';
 
@@ -190,6 +191,22 @@ const timers = [
     if (removed > 0) log.info({ removed }, 'pruned old collector runs');
   }),
 ];
+
+// The outside check (docs/09 §8): off unless HEALTHCHECK_PING_URL is set.
+const pingUrl = env.HEALTHCHECK_PING_URL;
+if (pingUrl) {
+  const outsideCheck = () =>
+    checkIn({
+      url: pingUrl,
+      db,
+      log,
+      record: (readings) => writer.write('pi_stats', readings),
+    });
+  timers.push(every(CHECK_IN_MS, 'outside-check', outsideCheck));
+  // First check-in a minute after start, once the collectors are up.
+  setTimeout(() => void outsideCheck().catch(() => undefined), 60_000).unref();
+  log.info({ host: checkInHost(pingUrl) }, 'outside check on: checking in every 5 minutes');
+}
 
 // --- Shutdown ----------------------------------------------------------------------------
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

@@ -486,3 +486,16 @@ If it doesn't arrive:
 - Settings says "Blocked in Chrome": allow notifications for home.deyan.uk in Chrome's site settings, and on Android 13+ allow Chrome itself to notify.
 - `docker compose logs api | grep -i push` shows "push failed" with the status the push service gave, or "VAPID keys not set".
 - Battery saver can delay pushes on some phones; urgent alerts are sent with high priority.
+
+## 11. The outside check: a message when the Pi goes silent (M11 step 6)
+
+The Pi can't tell you it's down: its notifications come from the Pi itself. So every 5 minutes the collector checks in with **healthchecks.io**, outside the house; when the check-ins stop, healthchecks.io sends you a message. That covers a power cut, a crash, a failed SSD, the collector or database stuck, and the home internet being down (from outside these look the same). It tells you again when the Pi is back. Free for a few checks. `docs/09` §8.
+
+1. Sign up at healthchecks.io and **Add Check**: name `Home Pi`, schedule **Simple**, **Period 5 minutes**, **Grace 10 minutes** (so about 15 minutes of silence before the message: a deploy or a reboot won't set it off).
+2. Choose how it reaches you, under **Integrations**: **Email** is set up already; **Telegram** (follow its link to the healthchecks bot, which then messages you), **ntfy** or **Pushover** give a phone notification. Make sure the check uses the ones you want.
+3. Copy the check's **ping URL** (`https://hc-ping.com/…`). It's a secret: anyone with it could pretend to be your Pi. Put it in `.env` only, with `nano .env`:
+   `HEALTHCHECK_PING_URL=https://hc-ping.com/…`
+4. `docker compose up -d collector`. Within a couple of minutes the check on healthchecks.io turns green, and the System page's **Outside check** tile says "On · checked in … ago". The collector log shows `outside check on` (the host only, never the URL).
+5. To test it: `docker compose stop collector`, wait about 15 minutes for the message, then `docker compose start collector` and you'll get the "back up" one.
+
+The database not answering is reported at once (as `/fail`) rather than after the 15 minutes.

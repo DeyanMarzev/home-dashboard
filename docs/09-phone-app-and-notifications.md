@@ -455,7 +455,8 @@ The Pi can't report its own death. Optional, controlled by `HEALTHCHECK_PING_URL
 
 - The collector does `GET $HEALTHCHECK_PING_URL` every 5 minutes, only while its scheduler loop is running and the database answers.
 - On a service like healthchecks.io the owner sets period 5 min / grace 10 min and chooses how to be told (email, or one of its integrations).
-- Unset → feature off. The doc in `docs/06` §10 explains setup.
+- Unset → feature off. Setup: `docs/06` § 11.
+- **As built** (28 Nov 2026, `apps/collector/src/watchdog.ts`): the first check-in a minute after start, then every 5 minutes; a database that doesn't answer sends `<url>/fail` at once. Each check-in is stored as `outside_check_in` (state 1 checked in, 0 couldn't reach the service) on `pi_stats`, entity `pi`, and the System page's **Outside check** tile shows it (Off / On / Problem, or Stopped after 15 minutes without one). The URL holds a secret id: only its host is ever logged. Owner: messages via healthchecks.io, alert after about 15 minutes (`docs/08` #25).
 
 ## 9. Tests
 

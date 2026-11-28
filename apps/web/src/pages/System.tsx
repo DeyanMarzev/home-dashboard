@@ -1,5 +1,6 @@
 import {
   daysUntilFull,
+  formatAgo,
   describeDays,
   formatLondonTime,
   formatLongDate,
@@ -10,6 +11,7 @@ import {
   powerState,
   stats,
   type EventItem,
+  type LatestItem,
   type LatestResponse,
   type PowerState,
   type SourceInfo,
@@ -158,6 +160,7 @@ export function SystemPage() {
                 )
               }
             />
+            <OutsideCheckTile item={pick(pi.data, 'outside_check_in')} now={now} />
             <StatTile
               flex="1 1 180px"
               label="SD card"
@@ -512,5 +515,30 @@ function EventsPanel({ events }: { events: EventItem[] | undefined }) {
         </ol>
       )}
     </Panel>
+  );
+}
+
+/**
+ * The outside check (docs/09 §8): whether the Pi is checking in with the service that messages
+ * the owner when it goes silent. Off until HEALTHCHECK_PING_URL is set (docs/06 § 11).
+ */
+function OutsideCheckTile({ item, now }: { item: LatestItem | undefined; now: Date }) {
+  const at = item?.ts ? new Date(item.ts) : null;
+  const stale = at !== null && now.getTime() - at.getTime() > 15 * 60_000;
+  const [word, tone, text]: [string, Tone, string] =
+    !item || !at
+      ? ['Off', 'muted', 'Not set up (docs/06 § 11)']
+      : stale
+        ? ['Stopped', 'bad', `No check-in since ${formatWhen(at, now)}`]
+        : item.value === 1
+          ? ['On', 'good', `Checked in ${formatAgo(at, now)}`]
+          : ['Problem', 'warn', `Couldn't reach it ${formatAgo(at, now)}`];
+  return (
+    <StatTile
+      flex="1 1 180px"
+      label="Outside check"
+      value={word}
+      context={<Status tone={tone}>{text}</Status>}
+    />
   );
 }

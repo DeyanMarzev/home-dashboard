@@ -96,6 +96,7 @@ services:
       MQTT_USERNAME: ${MQTT_USERNAME}
       MQTT_PASSWORD: ${MQTT_PASSWORD}
       MET_OFFICE_FEED_URL: ${MET_OFFICE_FEED_URL:-} # testing only (docs/10 §7)
+      HEALTHCHECK_PING_URL: ${HEALTHCHECK_PING_URL:-} # outside check (docs/06 § 11)
       HOST_SYS: /host/sys
       HOST_PROC: /host/proc
       HOST_ROOTFS: /host/rootfs

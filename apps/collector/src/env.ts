@@ -53,6 +53,9 @@ const EnvSchema = z.object({
     z.string().url().default('http://localhost:8080'),
   ),
 
+  // The outside check (docs/06 § 11): healthchecks.io ping URL. Holds a secret id: never logged.
+  HEALTHCHECK_PING_URL: z.preprocess(blankToUndefined, z.url({ protocol: /^https$/ }).optional()),
+
   // Met Office warnings: dev/test only, a feed URL or a local file instead of the real feed.
   MET_OFFICE_FEED_URL: optionalString,
 
