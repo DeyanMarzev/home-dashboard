@@ -10,8 +10,8 @@ describe('phone navigation', () => {
       'Water',
       'Wi-Fi',
       'Misc',
-      'System',
       'Reports',
+      'System',
       'Settings',
     ]);
   });

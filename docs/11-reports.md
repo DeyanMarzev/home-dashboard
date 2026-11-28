@@ -29,8 +29,8 @@ One call a day: about 3–6 thousand tokens in, under a thousand out. On Claude 
 
 ## In the app
 
-- **Overview**: a "This morning" (Sundays: "This week") card under the alerts strip from 07:00: headline, what needs doing (amber), highlights, the tip, and who wrote it ("Written by Claude Haiku 5.5 at 07:00 from the dashboard's data", or "by the dashboard (no AI)"). "All reports" opens the Reports page.
-- **Reports page** (`/reports`, in the phone's More menu): the last 30, newest first.
+- **Overview**: one line under the alerts strip from 07:00, "Morning report · 07:00" (Sundays: "Weekly report") and the headline (up to two lines); tapping it opens the Reports tab at that day (owner's request, 28 Nov 2026).
+- **Reports tab** (`/reports`; a top tab on wide screens, under More on phones): the last month like an inbox, newest first: day ("Today", "Yesterday", "Thu 26 Nov"), a "Weekly" chip on weekly ones, the headline on one line, and a count of things to do or watch. Tapping a row opens the full report under it (what needs doing in amber, highlights, the tip, and who wrote it: "Written by Claude Haiku 5.5 at 07:00 from the dashboard's data", or "by the dashboard (no AI)"); `#<date>` (a notification's link) opens that day's.
 - **Settings → My alerts → Reports**: Morning report and Weekly report switches.
 
 ## API

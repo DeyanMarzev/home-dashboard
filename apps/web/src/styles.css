@@ -1728,3 +1728,121 @@ table.data select {
   padding-left: 18px;
   list-style: disc;
 }
+
+.report-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'label go' 'text go';
+  align-items: center;
+  gap: 2px 12px;
+  padding: 14px 18px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.report-line > .small {
+  grid-area: label;
+}
+
+.report-line-text {
+  grid-area: text;
+  display: -webkit-box;
+  overflow: hidden;
+  font: 600 15px/1.4 var(--font-body);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.report-line-go {
+  grid-area: go;
+  color: var(--text-muted);
+  font-size: 22px;
+}
+
+.report-line:hover .report-line-go {
+  color: var(--accent);
+}
+
+.inbox {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inbox-item {
+  border-bottom: 1px solid var(--row-border);
+}
+
+.inbox-item:last-child {
+  border-bottom: none;
+}
+
+.inbox-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 4px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inbox-row:hover {
+  background: var(--surface-muted);
+}
+
+.inbox-date {
+  flex: none;
+  width: 92px;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.inbox-item--open .inbox-date,
+.inbox-item--open .inbox-subject {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.inbox-subject {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inbox-count {
+  flex: none;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font: 600 12px var(--font-body);
+  text-align: center;
+}
+
+.inbox-body {
+  padding: 4px 4px 16px 110px;
+}
+
+@media (max-width: 640px) {
+  .inbox-date {
+    width: 82px;
+    font-size: 12px;
+  }
+
+  .inbox-body {
+    padding-left: 4px;
+  }
+}
