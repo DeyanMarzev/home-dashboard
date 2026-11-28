@@ -164,6 +164,9 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      # Morning/weekly reports (docs/11-reports.md): without a key, plain reports, no AI.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      REPORT_MODEL: ${REPORT_MODEL:-claude-haiku-5-5}
     volumes:
       - ./config:/app/config:ro
     ports:

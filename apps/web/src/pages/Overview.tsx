@@ -47,6 +47,7 @@ import { Chip, Status } from '../components/Status.js';
 import { useCombinedFreshness, useFreshnessNow } from '../lib/freshness.js';
 import { useNow } from '../lib/now-context.js';
 import { useRange } from '../lib/range.js';
+import { TodayReport } from '../components/TodayReport.js';
 import { dayLabel, dayPence, weekdayLabel } from '../model/energy.js';
 import { pick, valueOf } from '../model/latest.js';
 import { buildRooms, valuesOf, type Room } from '../model/rooms.js';
@@ -86,6 +87,7 @@ export function OverviewPage() {
       />
       <FreshnessKey />
       <AlertStrip events={openAlerts} />
+      <TodayReport />
       <Tiles
         rooms={rooms}
         weather={weather.data}

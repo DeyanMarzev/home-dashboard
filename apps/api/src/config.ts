@@ -31,6 +31,14 @@ export interface Config {
   users?: UsersConfig;
   /** Web Push (docs/09 §5). null = push off (development without keys). */
   push?: PushConfig | null;
+  /** Morning and weekly reports (docs/11-reports.md). */
+  reports?: ReportsConfig;
+}
+
+export interface ReportsConfig {
+  /** Anthropic API key; without one the dashboard writes plain reports itself. Never logged. */
+  apiKey: string | null;
+  model: string;
 }
 
 export interface PushConfig {
@@ -77,6 +85,8 @@ const EnvSchema = z.object({
   VAPID_PUBLIC_KEY: optional,
   VAPID_PRIVATE_KEY: optional,
   VAPID_SUBJECT: optional,
+  ANTHROPIC_API_KEY: optional,
+  REPORT_MODEL: optional,
 });
 
 const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
@@ -172,6 +182,10 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     publicDir: e.PUBLIC_DIR ? resolve(e.PUBLIC_DIR) : DEFAULT_PUBLIC_DIR,
     auth,
     push,
+    reports: {
+      apiKey: e.ANTHROPIC_API_KEY ?? null,
+      model: e.REPORT_MODEL ?? 'claude-haiku-5-5',
+    },
     users: {
       adminEmails,
       devUserEmail: (e.DEV_USER_EMAIL ?? 'dev@localhost').toLowerCase(),

@@ -110,6 +110,7 @@ describe('My alerts (docs/09 §7)', () => {
       'home',
       'devices',
       'system',
+      'reports',
     ]);
     const co2 = await myRule('anna', 'co2_high');
     expect(co2).toMatchObject({

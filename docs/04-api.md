@@ -200,6 +200,12 @@ From `docs/09` and `docs/10`; tables in `docs/02` § Users and notifications. **
 - `GET /api/notifications/log?limit=50` → `{ items: [{ ts, user, ruleId, entity, phase, status, device }] }`, newest first; `limit` 1–500. `user` is the name, else the email.
 - `GET /api/network/devices?known=true|false` → `{ items: [{ mac, label, vendor, hostname, lastIp, randomised, wired, known, firstSeen, lastSeen, markedKnownBy }] }`, unknown devices first. `PATCH /api/network/devices/:mac` `{ label?, known? }` → the device (`known: true` records who and when, and resolves its open alert). `DELETE /api/network/devices/:mac` → 204 (it alerts again next time it's seen). Items also carry `markedKnownAt`, `present` and your own `watchConnect` / `watchLeave`; the list adds `awayMinutes`. `PUT /api/network/devices/:mac/watch` `{ onConnect, onLeave }` → the device: your reminders for it (both false removes them). `:mac` like `aa:bb:cc:dd:ee:ff` (URL-encoded colons are fine). Built 21 Nov 2026 (`docs/10` §5).
 
+## Reports (M13, `docs/11-reports.md`)
+
+- `GET /api/reports?kind=daily|weekly&limit=30` → `{ items: [{ id, kind, date, createdAt, headline, highlights, attention, tip, model }] }`, newest first; `limit` 1–100. `model` null = written by the dashboard (no AI). Any signed-in person.
+- `GET /api/reports/today` → `{ report }`: this morning's (the weekly one on Sundays), or null before it's written.
+- `POST /api/reports/run` `{ kind }` → the report: admins only, writes (or rewrites) this morning's report of that kind now and announces it. Calls the AI when a key is set.
+
 ## Errors
 
 `{ "error": { "code": "BAD_REQUEST", "message": "..." } }` with the matching HTTP status. Never leak stack traces or upstream credentials.

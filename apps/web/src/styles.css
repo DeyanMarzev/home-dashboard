@@ -1706,3 +1706,25 @@ table.data select {
     margin-bottom: 6px;
   }
 }
+
+/* ---- Reports (docs/11-reports.md) ------------------------------------------------------- */
+
+.report-headline {
+  margin: 0;
+  font: 600 17px/1.4 var(--font-display);
+}
+
+.report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.report-list--dots {
+  padding-left: 18px;
+  list-style: disc;
+}

@@ -14,6 +14,9 @@ import { RulesStore } from './push/rules.js';
 import { registerDataRoutes } from './routes/data.js';
 import { registerAlertRoutes } from './routes/alerts.js';
 import { registerDeviceRoutes } from './routes/devices.js';
+import { registerReportRoutes } from './routes/reports.js';
+import { ReportService } from './reports/service.js';
+import Anthropic from '@anthropic-ai/sdk';
 import { registerNetworkRoutes } from './routes/network.js';
 import { registerEnergyRoutes } from './routes/energy.js';
 import { registerHeatingRoutes } from './routes/heating.js';
@@ -41,6 +44,10 @@ export interface ServerDeps {
   alertsFile?: string;
   /** How pushes leave (tests: a fake). Default: Web Push when VAPID keys are set. */
   channel?: Channel | null;
+  /** Write the morning/weekly reports on schedule (docs/11-reports.md). Off unless asked. */
+  scheduleReports?: boolean;
+  /** Override the AI client for reports (tests). Default: from ANTHROPIC_API_KEY. */
+  reportClient?: ConstructorParameters<typeof ReportService>[0]['client'];
 }
 
 // Everything the web app loads is same-origin (fonts are self-hosted). Inline styles are
@@ -165,6 +172,33 @@ export async function buildServer(config: Config, deps: ServerDeps = {}): Promis
     const freshness = new FreshnessService(deps.registry, now);
     registerDataRoutes(app, { db: deps.db, registry: deps.registry, freshness, now });
     registerHeatingRoutes(app, { db: deps.db, registry: deps.registry, freshness, now });
+
+    const reportsConfig = config.reports ?? { apiKey: null, model: 'claude-haiku-5-5' };
+    const reports = new ReportService({
+      db: deps.db,
+      registry: deps.registry,
+      freshness,
+      ...(deps.miscFile && { miscFile: deps.miscFile }),
+      client:
+        deps.reportClient !== undefined
+          ? deps.reportClient
+          : reportsConfig.apiKey
+            ? new Anthropic({ apiKey: reportsConfig.apiKey, timeout: 120_000, maxRetries: 2 })
+            : null,
+      model: reportsConfig.model,
+      log: app.log,
+    });
+    registerReportRoutes(app, { db: deps.db, reports, now });
+    if (deps.scheduleReports) {
+      app.addHook('onReady', (done) => {
+        reports.start();
+        done();
+      });
+      app.addHook('onClose', (_app, done) => {
+        reports.stop();
+        done();
+      });
+    }
     registerEnergyRoutes(app, { db: deps.db, freshness, now });
     registerWaterRoutes(app, { db: deps.db, freshness, now });
 

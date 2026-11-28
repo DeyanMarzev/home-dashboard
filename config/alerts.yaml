@@ -15,6 +15,7 @@ groups:
   - { id: home, name: Energy & water }
   - { id: devices, name: Devices & network }
   - { id: system, name: System }
+  - { id: reports, name: Reports }
 
 rules:
   # --- Rooms & air ---------------------------------------------------------------------
@@ -201,4 +202,25 @@ rules:
     level: warning
     resolvedNotice: false
     link: /system
+    defaults: { audience: admins, minLevel: warning }
+
+  # --- Reports (docs/11-reports.md) -----------------------------------------------------
+  - id: daily_report # written by the api every morning at 07:00 (not on Sundays)
+    group: reports
+    name: Morning report
+    description: A short summary of the last 24 hours and today, every morning at 07:00
+    type: event
+    level: warning
+    resolvedNotice: false
+    link: /reports
+    defaults: { audience: admins, minLevel: warning }
+
+  - id: weekly_report # written by the api on Sunday mornings at 07:00, instead of the daily one
+    group: reports
+    name: Weekly report
+    description: The week at home, compared with the week before, on Sunday mornings at 07:00
+    type: event
+    level: warning
+    resolvedNotice: false
+    link: /reports
     defaults: { audience: admins, minLevel: warning }

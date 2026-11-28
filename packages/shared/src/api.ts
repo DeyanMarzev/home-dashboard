@@ -477,6 +477,36 @@ export const NetworkDevicePatchSchema = z
   .partial()
   .refine((p) => p.label !== undefined || p.known !== undefined, 'give label or known');
 
+// --- Morning and weekly reports (docs/11-reports.md) -----------------------------------------
+
+export const REPORT_KINDS = ['daily', 'weekly'] as const;
+export type ReportKind = (typeof REPORT_KINDS)[number];
+
+/** What the writer (Claude, or the dashboard's own plain version) produces. */
+export const ReportTextSchema = z.object({
+  /** One line for the notification: the most useful thing to know this morning. */
+  headline: z.string(),
+  /** 3–6 short points, most important first. */
+  highlights: z.array(z.string()),
+  /** Things that need doing or watching; empty when all is well. */
+  attention: z.array(z.string()),
+  /** At most one practical suggestion, or null. */
+  tip: z.string().nullable(),
+});
+export type ReportText = z.infer<typeof ReportTextSchema>;
+
+export const ReportSchema = ReportTextSchema.extend({
+  id: z.number().int(),
+  kind: z.enum(REPORT_KINDS),
+  /** The London morning it's for. */
+  date: IsoDate,
+  createdAt: IsoTimestamp,
+  /** Null: written by the dashboard itself (no AI key, or the AI call failed). */
+  model: z.string().nullable(),
+});
+export type Report = z.infer<typeof ReportSchema>;
+export const ReportsResponseSchema = z.object({ items: z.array(ReportSchema) });
+
 export const UserPatchSchema = z
   .strictObject({ role: z.enum(ROLES), enabled: z.boolean() })
   .partial()

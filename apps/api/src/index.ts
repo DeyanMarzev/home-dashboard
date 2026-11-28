@@ -24,6 +24,7 @@ const app = await buildServer(config, {
   logger: log,
   miscFile: paths.miscFile,
   alertsFile: paths.alertsFile,
+  scheduleReports: true,
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

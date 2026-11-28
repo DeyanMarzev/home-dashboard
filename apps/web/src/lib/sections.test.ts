@@ -11,6 +11,7 @@ describe('phone navigation', () => {
       'Wi-Fi',
       'Misc',
       'System',
+      'Reports',
       'Settings',
     ]);
   });

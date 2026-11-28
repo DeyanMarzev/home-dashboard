@@ -17,6 +17,7 @@ export const BOTTOM_NAV = ['/', '/rooms', '/energy', '/heating'] as const;
 /** Everything else, in tab order, plus Settings: the More sheet. */
 export const MORE_SECTIONS = [
   ...SECTIONS.filter((s) => !(BOTTOM_NAV as readonly string[]).includes(s.to)),
+  { to: '/reports', label: 'Reports' },
   { to: '/settings', label: 'Settings' },
 ] as const;
 

@@ -5,6 +5,8 @@ import {
   MyAlertsResponseSchema,
   NetworkDevicesResponseSchema,
   NotificationLogResponseSchema,
+  ReportSchema,
+  ReportsResponseSchema,
   UsersResponseSchema,
   type AdminRule,
   type AlertRuleOverride,
@@ -14,10 +16,12 @@ import {
   type MyAlertPut,
   type MyAlertsResponse,
   type NetworkDevice,
+  type Report,
   type UserItem,
   type UserPatch,
 } from '@home/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import { getJson, sendJson } from './client.js';
 
 /** Settings (docs/09 §7) and the System page's recent notifications. */
@@ -191,4 +195,23 @@ export function useNetworkDeviceActions() {
       onSuccess: done,
     }),
   };
+}
+
+export function useTodayReport() {
+  return useQuery({
+    queryKey: ['report-today'],
+    queryFn: () =>
+      getJson<{ report: Report | null }>(
+        '/api/reports/today',
+        z.object({ report: ReportSchema.nullable() }),
+      ),
+    refetchInterval: 15 * 60_000,
+  });
+}
+
+export function useReports() {
+  return useQuery({
+    queryKey: ['reports'],
+    queryFn: () => getJson<{ items: Report[] }>('/api/reports?limit=30', ReportsResponseSchema),
+  });
 }

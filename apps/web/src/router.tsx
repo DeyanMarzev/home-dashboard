@@ -9,6 +9,7 @@ import { WaterPage } from './pages/Water.js';
 import { WeatherPage } from './pages/Weather.js';
 import { WifiPage } from './pages/Wifi.js';
 import { MiscPage } from './pages/Misc.js';
+import { ReportsPage } from './pages/Reports.js';
 import { SettingsPage } from './pages/Settings.js';
 
 export const router = createBrowserRouter([
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: '/misc', element: <MiscPage /> },
       { path: '/system', element: <SystemPage /> },
       { path: '/settings', element: <SettingsPage /> },
+      { path: '/reports', element: <ReportsPage /> },
       { path: '*', element: <OverviewPage /> },
     ],
   },

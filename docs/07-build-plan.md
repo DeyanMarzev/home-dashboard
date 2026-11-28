@@ -103,3 +103,11 @@ Also: `--co2-spike <room> --ppm <n> --minutes <n>` on the fake sensor (built; `d
 Left to do, as part of M11 step 3: the `vacuum_not_charging`, `vacuum_battery_low` and `roborock_auth` rules in `config/alerts.yaml`.
 
 **Done when:** `docs/10` §7 item 1 passes.
+
+## M13 · Morning and weekly reports
+
+Spec: `docs/11-reports.md` (owner's request, 28 Nov 2026). Built 28 Nov 2026.
+
+- Digest of the dashboard's own facts, Claude Haiku 5.5 writing a short report from it (plain fallback without a key or on any failure), stored in `reports` (migration `007`), pushed at 07:00 through the `daily_report` / `weekly_report` rules, shown on the Overview and the Reports page.
+
+**Done when:** with `ANTHROPIC_API_KEY` set, the owner's phone gets "Morning report" at 07:00 with a sensible headline, the Overview shows it, Sunday brings the weekly one instead, and switching the rule off in My alerts stops the push. Without the key, the plain report still arrives.
