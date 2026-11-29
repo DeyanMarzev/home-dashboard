@@ -61,6 +61,13 @@
   --series-4: #7c3aed;
   --series-5: #be185d;
   --series-6: #4d7c0f;
+  /* Air pollutants (Weather page), in a fixed order: the dataviz reference palette's first
+     five slots, validated on these surfaces for colour-blind separation (ΔE ≥ 11). */
+  --aq-1: #257de0;
+  --aq-2: #f47230;
+  --aq-3: #00b894;
+  --aq-4: #f2a600;
+  --aq-5: #ee7fac;
   --comfort-band: #e6f3ea;
 
   --radius-card: 14px;
@@ -131,6 +138,11 @@
     --series-4: #a78bfa;
     --series-5: #f472b6;
     --series-6: #a3e635;
+    --aq-1: #338ced;
+    --aq-2: #e76624;
+    --aq-3: #00a888;
+    --aq-4: #d28e05;
+    --aq-5: #e24d8b;
     --comfort-band: #16271c;
   }
 }

@@ -80,6 +80,9 @@ export function WeatherPage() {
         <PressurePanel weather={weather.data} range={range} />
         <WindPanel weather={weather.data} range={range} />
       </div>
+      <div className="row">
+        <PollutantsPanel air={air.data} range={range} />
+      </div>
     </div>
   );
 }
@@ -420,6 +423,10 @@ function HistoryPanel({
   unit,
   digits,
   range,
+  sourceId = 'open_meteo',
+  flex = '1 1 420px',
+  height = 200,
+  note,
 }: {
   id: string;
   title: string;
@@ -428,6 +435,11 @@ function HistoryPanel({
   unit: string;
   digits: number;
   range: Range;
+  /** The source the freshness badge is for. */
+  sourceId?: string;
+  flex?: string;
+  height?: number;
+  note?: string;
 }) {
   const at = useFreshnessNow();
   const items = metrics.flatMap((m) => {
@@ -449,9 +461,9 @@ function HistoryPanel({
     <Panel
       id={id}
       title={`${title}, ${RANGE_LABEL[range]}`}
-      flex="1 1 420px"
+      flex={flex}
       badge={
-        items[0] && <FreshnessBadge freshness={at(items[0].item.freshness, 'open_meteo')} compact />
+        items[0] && <FreshnessBadge freshness={at(items[0].item.freshness, sourceId)} compact />
       }
       meta={
         items.length > 1 && (
@@ -472,16 +484,19 @@ function HistoryPanel({
       {items.length === 0 ? (
         <Empty>No readings yet</Empty>
       ) : readings.isPending ? (
-        <Skeleton height={200} />
+        <Skeleton height={height} />
       ) : (
-        <TimeChart
-          series={series}
-          unit={unit}
-          digits={digits}
-          height={200}
-          spanSeconds={RANGE_SECONDS[range]}
-          ariaLabel={`Line chart of ${title.toLowerCase()} over the ${RANGE_LABEL[range]}.`}
-        />
+        <>
+          <TimeChart
+            series={series}
+            unit={unit}
+            digits={digits}
+            height={height}
+            spanSeconds={RANGE_SECONDS[range]}
+            ariaLabel={`Line chart of ${title.toLowerCase()} over the ${RANGE_LABEL[range]}: ${items.map((i) => i.name).join(', ')}.`}
+          />
+          {note && <p className="note">{note}</p>}
+        </>
       )}
     </Panel>
   );
@@ -514,6 +529,36 @@ function WindPanel({ weather, range }: { weather: LatestResponse | undefined; ra
       unit="km/h"
       digits={0}
       range={range}
+    />
+  );
+}
+
+/**
+ * The five pollutants behind the air quality index, hour by hour on one axis (all µg/m³),
+ * in a fixed order and colour (`--aq-1..5`, validated for colour-blind separation). No
+ * index thresholds drawn: each pollutant's applies to a different averaging period
+ * (ozone 8 h, particles 24 h), so lines on hourly values would mislead.
+ */
+function PollutantsPanel({ air, range }: { air: LatestResponse | undefined; range: Range }) {
+  return (
+    <HistoryPanel
+      id="pollutants-h"
+      title="Air pollutants"
+      weather={air}
+      sourceId="air_quality"
+      flex="1 1 100%"
+      height={260}
+      metrics={[
+        { metric: 'pm2_5', name: 'PM2.5', color: token('--aq-1') },
+        { metric: 'pm10', name: 'PM10', color: token('--aq-2') },
+        { metric: 'no2', name: 'NO₂', color: token('--aq-3') },
+        { metric: 'o3', name: 'O₃', color: token('--aq-4') },
+        { metric: 'so2', name: 'SO₂', color: token('--aq-5') },
+      ]}
+      unit="µg/m³"
+      digits={1}
+      range={range}
+      note="Hourly, from Open-Meteo's CAMS model for your area. PM2.5 and PM10 are fine particles (traffic, wood burning), NO₂ mostly traffic, O₃ ozone (higher on sunny afternoons), SO₂ sulphur dioxide (usually very low). The index above is worked out from these."
     />
   );
 }
