@@ -89,3 +89,7 @@ Some sources need accounts and sign-ins for specific UK services (Bright for the
 | [`11-reports`](docs/11-reports.md) | The morning and weekly reports |
 
 `CLAUDE.md` holds the working rules for the AI coding assistant ([Claude Code](https://claude.com/claude-code)) that writes most of this code with the owner.
+
+## Licence
+
+[MIT](LICENSE).
