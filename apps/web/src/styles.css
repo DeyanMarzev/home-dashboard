@@ -1858,3 +1858,22 @@ table.data select {
     padding-left: 4px;
   }
 }
+
+/* SmartThings sign-in callback (docs/12 §2) */
+.st-callback {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.st-callback-address {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 13px var(--font-mono);
+  word-break: break-all;
+  resize: vertical;
+}

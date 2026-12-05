@@ -114,9 +114,9 @@ Spec: `docs/11-reports.md` (owner's request, 28 Nov 2026). Built 28 Nov 2026.
 
 ## M14 · Washing machine (SmartThings)
 
-Spec: `docs/12-washing-machine.md` (owner's request, 5 Dec 2026). Planned, not built.
+Spec: `docs/12-washing-machine.md` (owner's request, 5 Dec 2026).
 
-1. Sign-in and capture tools, the `/smartthings/callback` page, the tokens folder mount. Then stop for the owner's sign-in and capture (`docs/12` §2, §3).
+1. Sign-in and capture tools, the `/smartthings/callback` page, the tokens folder mount (built 5 Dec 2026). Waiting for the owner's sign-in and capture (`docs/06` § 5i).
 2. Collector `smartthings`: cycles and state on entity `washing_machine`, `smartthings_auth`.
 3. Yellow wash boxes on the Misc calendar, washer status panel.
 4. `laundry_done` rule ("Washing done", everyone).

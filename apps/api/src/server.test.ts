@@ -231,3 +231,30 @@ describe('GET /api/misc', () => {
     expect(JSON.stringify(res.json())).toMatch(/every_week/);
   });
 });
+
+describe('request log', () => {
+  it('hides OAuth codes and other secret query values, keeping the rest of the URL', async () => {
+    const { Writable } = await import('node:stream');
+    const { createLogger, urlForLog } = await import('./server.js');
+    expect(urlForLog('/api/readings?series=1&bucket=1h')).toBe('/api/readings?series=1&bucket=1h');
+    expect(urlForLog('/smartthings/callback?code=abc&state=s1')).toBe(
+      '/smartthings/callback?code=REDACTED&state=REDACTED',
+    );
+
+    const lines: string[] = [];
+    const sink = new Writable({
+      write(chunk: Buffer, _enc, done) {
+        lines.push(chunk.toString());
+        done();
+      },
+    });
+    const app = await buildServer(config({ auth: { disabled: true } }), {
+      logger: createLogger('info', sink),
+    });
+    await app.inject({ method: 'GET', url: '/smartthings/callback?code=SECRET-CODE&state=s1' });
+    await app.close();
+    const log = lines.join('');
+    expect(log).toContain('/smartthings/callback?code=REDACTED');
+    expect(log).not.toContain('SECRET-CODE');
+  });
+});

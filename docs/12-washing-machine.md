@@ -1,6 +1,6 @@
 # 12 · Washing machine (Samsung, via SmartThings)
 
-Owner's request, 5 Dec 2026. Planned as milestone M14 (`docs/07`). Nothing here is built yet.
+Owner's request, 5 Dec 2026. Milestone M14 (`docs/07`). Step 1 (sign-in and capture tools) is built; the rest waits for the owner's capture.
 
 Owner decisions (5 Dec 2026, also in `docs/08` → Decided #26):
 
@@ -28,23 +28,17 @@ Expected on this model (**to confirm with the capture**, §3 step 1; Samsung cap
 
 ## 2. Signing in (one-time, owner)
 
-Since the end of 2024, new SmartThings personal access tokens expire after 24 hours, so a token in `.env` doesn't last. Use a private OAuth app instead, the way Home Assistant does:
+Owner steps: `docs/06` § 5i. Since the end of 2024, new SmartThings personal access tokens expire after 24 hours, so a token in `.env` doesn't last. The dashboard uses a private **OAuth-In app** (created with the SmartThings CLI, read-only scopes `r:devices:*` `r:locations:*`) and the authorization code flow once:
 
-1. Install the SmartThings CLI on any computer (`npm i -g @smartthings/cli`, or the binary from github.com/SmartThingsCommunity/smartthings-cli) and run `smartthings apps:create`. It opens a browser to sign in with the Samsung account.
-   - Type: **OAuth-In App**. Name: `Home Dashboard`.
-   - Scopes: `r:devices:*` and `r:locations:*` (read only: the dashboard never controls the machine).
-   - Redirect URI: `https://home.deyan.uk/smartthings/callback`.
-   - The CLI prints the **OAuth client ID and client secret once**: put them in `.env` as `SMARTTHINGS_CLIENT_ID` and `SMARTTHINGS_CLIENT_SECRET`.
-2. Open the sign-in link that `smartthings-token.js --link` prints, approve access, and copy the whole address you land on (`https://home.deyan.uk/smartthings/callback?code=…`). It's on our own domain behind Cloudflare Access, so the code never goes to a third party. The web app shows a "Copy this address" page on that route; it doesn't use the code itself.
-3. On the Pi: `docker compose exec collector node dist/tools/smartthings-token.js '<address>'`. This exchanges the code and writes the tokens file.
+- `smartthings-token.js --link` saves a random `state` next to the tokens file and prints `https://api.smartthings.com/oauth/authorize?client_id=…&response_type=code&redirect_uri=…&scope=r:devices:*%20r:locations:*&state=…`.
+- SmartThings sends the browser to `SMARTTHINGS_REDIRECT_URI` (`https://home.deyan.uk/smartthings/callback`), on our own domain behind Cloudflare Access, so the code never goes to a third party. The web app's page on that route only shows the address to copy; the API's request log hides `code` and `state` values (`urlForLog`).
+- `smartthings-token.js '<address>'` checks the `state`, then exchanges the code at `POST https://api.smartthings.com/oauth/token` (client id and secret in the Basic auth header, `client_id` in the form as well: SmartThings answers `invalid_grant` when they're only in the form).
 
-**Tokens:** the access token lasts 24 h. The refresh token lasts 30 days and is **replaced on every refresh**, so it can't live in `.env` as Nest's does. It's kept in `$DATA_DIR/smartthings/tokens.json` (mode 600). The collector gets a read-write mount of that one folder only; its other mounts stay read-only. The tokens file isn't in the database, so it never goes into the Google Drive backup. If the refresh is refused (the Pi was off for more than 30 days, or access was removed in the Samsung account), the collector opens a `smartthings_auth` alert event. Fix: redo step 2.
-
-These steps move to `docs/06` § 5i once built and checked.
+**Tokens** (`apps/collector/src/sources/smartthings/auth.ts`): the access token lasts about 24 h. Refresh tokens are **single-use**: each refresh returns a new pair and the old refresh token stops working; an unused one expires after about 29 days. So they can't live in `.env` as Nest's does: they're in `SMARTTHINGS_TOKEN_FILE` (`$DATA_DIR/smartthings/tokens.json` on the Pi, mode 600, written atomically before the new access token is used). That folder is the collector's only writable mount. The file is read on every call, never cached, so the capture tool and the collector can both refresh safely; if a refresh is refused because the other one refreshed first, the newer pair in the file is used. The tokens file isn't in the database, so it never goes into the Google Drive backup. A refused refresh (the Pi was off for about a month, or access was removed in the Samsung account) opens a `smartthings_auth` alert event (collector, step 2). Fix: sign in again.
 
 ## 3. Build order (M14)
 
-1. **Sign-in and capture tools.** `smartthings-token.js` (with `--link`), `smartthings-capture.js` (device list + the washer's status + one history page, with ids, names, serial numbers and the location redacted), the `/smartthings/callback` page in the web app, the compose mount, `.env.example`. **Then stop:** the owner signs in and sends the capture. Make up the fixture values in the capture's shape (public repo).
+1. **Sign-in and capture tools** (built 5 Dec 2026). `smartthings-token.js` (`--link`, then the address), `smartthings-capture.js` (device list + the washer's status + its history, or why history failed; `--watch <min>` writes the full status, then one line per change every 30 s, for recording a whole wash), redaction in `sources/smartthings/capture.ts` (UUIDs mapped consistently under every key, typed names replaced wherever they appear, plus the shared redactor), the `/smartthings/callback` page, the compose mount, `.env.example`, `docs/06` § 5i. **Then stop:** the owner signs in and sends `washer.json` and a `--watch` of one whole wash. Make up the fixture values in the capture's shape (public repo).
 2. **Collector** `smartthings` from the capture (§4), with parser and run-detection tests.
 3. **Calendar and status** on the Misc page (§5).
 4. **Notification** rule `laundry_done` (§6). Check it on two phones.

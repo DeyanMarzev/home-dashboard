@@ -119,6 +119,11 @@ services:
       BOILER_FLOW_W1_ID: ${BOILER_FLOW_W1_ID:-}
       BOILER_RETURN_W1_ID: ${BOILER_RETURN_W1_ID:-}
       ROBOROCK_HELPER_URL: http://roborock:8080
+      SMARTTHINGS_CLIENT_ID: ${SMARTTHINGS_CLIENT_ID:-}
+      SMARTTHINGS_CLIENT_SECRET: ${SMARTTHINGS_CLIENT_SECRET:-}
+      SMARTTHINGS_REDIRECT_URI: ${SMARTTHINGS_REDIRECT_URI:-}
+      SMARTTHINGS_DEVICE_ID: ${SMARTTHINGS_DEVICE_ID:-}
+      SMARTTHINGS_TOKEN_FILE: /app/state/smartthings/tokens.json
     volumes:
       - ./config:/app/config:ro # source registry; edit + `docker compose restart api collector`
       # Pi health (pi_stats) and 1-Wire boiler probes (/host/sys/bus/w1/devices). Read-only.
@@ -126,6 +131,9 @@ services:
       - /proc:/host/proc:ro
       - /:/host/rootfs:ro # statfs of the SD card root filesystem
       - ${DATA_DIR}:/host/data:ro # statfs of the SSD
+      # SmartThings tokens (docs/12 §2): rotate on every refresh, so the one writable mount.
+      # Create it first: sudo install -d -o 1000 -g 1000 -m 700 $DATA_DIR/smartthings
+      - ${DATA_DIR}/smartthings:/app/state/smartthings
     depends_on:
       postgres: { condition: service_healthy }
       mosquitto: { condition: service_healthy }

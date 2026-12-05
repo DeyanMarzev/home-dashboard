@@ -1,9 +1,13 @@
 import fastifyCompress from '@fastify/compress';
 import { loadAlertsFile, loadMiscFile, MiscFileError, pingDb, type Sql } from '@home/db';
 import { toMiscResponse, type Registry } from '@home/shared';
-import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
+import Fastify, {
+  type FastifyBaseLogger,
+  type FastifyInstance,
+  type FastifyRequest,
+} from 'fastify';
 import type { JWTVerifyGetKey } from 'jose';
-import { pino } from 'pino';
+import { pino, type DestinationStream } from 'pino';
 import { registerAccessAuth } from './auth.js';
 import type { Config } from './config.js';
 import { HttpError, registerErrorHandler } from './errors.js';
@@ -72,8 +76,42 @@ const SECURITY_HEADERS = {
   'content-security-policy': CONTENT_SECURITY_POLICY,
 };
 
-export function createLogger(level: string): FastifyBaseLogger {
-  return pino({ level, redact: ['req.headers["cf-access-jwt-assertion"]', 'req.headers.cookie'] });
+/** Query parameters whose values never go in the request log (an OAuth callback's ?code=…). */
+const SECRET_PARAM = /^(code|state|token|access_token|refresh_token|id_token|secret|key)$/i;
+
+/** The URL for the request log, with secret-looking query values replaced (CLAUDE.md rule 6). */
+export function urlForLog(url: string): string {
+  const q = url.indexOf('?');
+  if (q < 0) return url;
+  const params = new URLSearchParams(url.slice(q + 1));
+  let hidden = false;
+  for (const key of new Set(params.keys())) {
+    if (SECRET_PARAM.test(key)) {
+      params.set(key, 'REDACTED');
+      hidden = true;
+    }
+  }
+  return hidden ? `${url.slice(0, q)}?${params.toString()}` : url;
+}
+
+export function createLogger(level: string, destination?: DestinationStream): FastifyBaseLogger {
+  return pino(
+    {
+      level,
+      redact: ['req.headers["cf-access-jwt-assertion"]', 'req.headers.cookie'],
+      serializers: {
+        // Fastify's default request fields, with the URL through urlForLog.
+        req: (req: FastifyRequest) => ({
+          method: req.method,
+          url: urlForLog(req.url),
+          host: req.host,
+          remoteAddress: req.ip,
+          remotePort: req.socket?.remotePort,
+        }),
+      },
+    },
+    destination,
+  );
 }
 
 export async function buildServer(config: Config, deps: ServerDeps = {}): Promise<FastifyInstance> {

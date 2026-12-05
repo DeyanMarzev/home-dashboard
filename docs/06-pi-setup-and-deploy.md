@@ -311,6 +311,62 @@ Within an hour (or straight after the collector restart) the Misc page shows the
 
 To check the helper by hand: `docker compose exec collector node -e "fetch('http://roborock:8080/health').then(r=>r.text()).then(console.log)"`.
 
+## 5i. Washing machine (Samsung SmartThings, M14)
+
+Spec: `docs/12-washing-machine.md`. A private, read-only SmartThings app and a one-time sign-in, about 10 minutes. SmartThings' personal access tokens now expire after a day, so this is the way that lasts.
+
+1. **Create the app** on any computer with Node.js: `npm i -g @smartthings/cli`, then `smartthings apps:create`. It opens a browser to sign in to your Samsung account. Answer:
+   - app type **OAuth-In App**, display name `Home Dashboard` (any description and icon URL can stay empty);
+   - scopes: tick **`r:devices:*`** and **`r:locations:*`** only;
+   - redirect URI: **`https://home.deyan.uk/smartthings/callback`**.
+
+   It prints an **OAuth Client Id** and **OAuth Client Secret**, the secret only this once. In `.env` on the Pi:
+
+   ```bash
+   SMARTTHINGS_CLIENT_ID=<client id>
+   SMARTTHINGS_CLIENT_SECRET=<client secret>
+   SMARTTHINGS_REDIRECT_URI=https://home.deyan.uk/smartthings/callback
+   ```
+
+2. **The tokens folder and the new build** (on the Pi, one command per paste):
+
+   ```bash
+   cd /opt/home-dashboard
+   git pull
+   sudo install -d -o 1000 -g 1000 -m 700 /mnt/ssd/home-dashboard/smartthings
+   docker compose up -d --build api collector
+   ```
+
+3. **Sign in:**
+
+   ```bash
+   docker compose exec collector node dist/tools/smartthings-token.js --link
+   ```
+
+   Open the link it prints (on the phone or the PC), sign in to Samsung and allow access. You land on the dashboard's "SmartThings sign-in" page: press **Copy address**, then within a few minutes (keep the single quotes):
+
+   ```bash
+   docker compose exec collector node dist/tools/smartthings-token.js '<paste the address>'
+   ```
+
+   It says `Signed in`, lists the devices on the account and marks the washer. If it marks none, or the wrong one, put the right id in `.env` as `SMARTTHINGS_DEVICE_ID`.
+
+4. **Capture what the machine sends** (for the collector, `docs/12` §3 step 1). `-T` keeps the file clean:
+
+   ```bash
+   docker compose exec -T collector node dist/tools/smartthings-capture.js > washer.json
+   ```
+
+   And for one whole wash: start this just before you press Start, and leave it running (it stops by itself after 4 hours, or press Ctrl+C after the wash):
+
+   ```bash
+   docker compose exec -T collector node dist/tools/smartthings-capture.js --watch 240 > washer-watch.jsonl
+   ```
+
+   Names, ids and serial numbers are replaced in both files. Have a quick look before sending them, then send both.
+
+The tokens renew themselves. If SmartThings ever refuses them (the Pi was off for about a month, or access was removed in the Samsung account), redo step 3.
+
 ## 6. Start
 
 ```bash
