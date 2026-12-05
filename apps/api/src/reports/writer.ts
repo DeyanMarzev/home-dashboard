@@ -23,6 +23,8 @@ Keep it short:
 - attention: only things that need doing or watching (a fault, an open warning, bins to put out); an empty list when all is well.
 - tip: at most one practical suggestion grounded in the data, or null.
 
+Durations come written out ("7 hours and 48 minutes"): keep them in hours and minutes, never turn them into a number of minutes.
+
 Each section says how fresh its data is ("data"). Energy arrives a day late and water three days late: name the day a figure is for instead of calling it last night's. Ignore sections that are null or empty. Temperatures in °C, money in £, energy in kWh, water in litres. Use room names as given.
 
 For a weekly report, sum up the week and compare it with the week before where the digest has both.`;
@@ -65,7 +67,7 @@ export async function writeReport(
         messages: [
           {
             role: 'user',
-            content: `Write the ${digest.kind === 'weekly' ? 'weekly' : 'morning'} report for ${digest.date}. The digest:\n\n${JSON.stringify(digest)}`,
+            content: `Write the ${digest.kind === 'weekly' ? 'weekly' : 'morning'} report for ${digest.date}. The digest:\n\n${digestForModel(digest)}`,
           },
         ],
       });
@@ -114,6 +116,30 @@ export function apiReason(err: { error?: unknown; message: string }): string {
   return message.replace(/sk-ant-[\w-]+/g, '[key]').slice(0, 300);
 }
 
+// --- Durations --------------------------------------------------------------------------------
+
+/** 468 → "7 hours and 48 minutes", 95 → "1 hour and 35 minutes", 120 → "2 hours", 45 → "45 minutes". */
+export function minutesInWords(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  const hours = `${h} ${h === 1 ? 'hour' : 'hours'}`;
+  const mins = `${m} ${m === 1 ? 'minute' : 'minutes'}`;
+  if (h === 0) return mins;
+  return m === 0 ? hours : `${hours} and ${mins}`;
+}
+
+/**
+ * The digest as the model reads it: every minutes field (`boilerMinutes`, `minutesAbove1000`,
+ * a day's `minutes`…) written out in hours and minutes, so the report never says "888 min".
+ * The stored digest keeps the numbers.
+ */
+export function digestForModel(digest: ReportDigest): string {
+  return JSON.stringify(digest, (key, value: unknown) =>
+    typeof value === 'number' && /minutes/i.test(key) ? minutesInWords(value) : value,
+  );
+}
+
 // --- The dashboard's own version -------------------------------------------------------------
 
 interface Today {
@@ -143,7 +169,7 @@ export function plainReport(d: ReportDigest): ReportText {
   const stuffy = d.rooms.filter((r) => (r.co2Ppm?.minutesAbove1000 ?? 0) >= 30);
   for (const r of stuffy) {
     highlights.push(
-      `${r.room}: CO₂ above 1000 ppm for ${r.co2Ppm!.minutesAbove1000} min (peak ${r.co2Ppm!.max} ppm).`,
+      `${r.room}: CO₂ above 1000 ppm for ${minutesInWords(r.co2Ppm!.minutesAbove1000)} (peak ${r.co2Ppm!.max} ppm).`,
     );
   }
   const temps = d.rooms.filter((r) => r.temperatureC);
@@ -175,7 +201,7 @@ export function plainReport(d: ReportDigest): ReportText {
   const h = d.heating as { boilerMinutes?: number; period?: string } | null;
   if (h?.boilerMinutes !== undefined)
     highlights.push(
-      `Boiler on for ${h.boilerMinutes} min ${h.period?.startsWith('yesterday') ? 'yesterday' : 'over the last 7 days'}.`,
+      `Boiler on for ${minutesInWords(h.boilerMinutes)} ${h.period?.startsWith('yesterday') ? 'yesterday' : 'over the last 7 days'}.`,
     );
 
   const open = d.alerts.filter((a) => a.ended === null);
@@ -195,7 +221,7 @@ export function plainReport(d: ReportDigest): ReportText {
   const headline =
     attention[0] ??
     (stuffy[0]
-      ? `${stuffy[0].room} was stuffy: CO₂ above 1000 ppm for ${stuffy[0].co2Ppm!.minutesAbove1000} min.`
+      ? `${stuffy[0].room} was stuffy: CO₂ above 1000 ppm for ${minutesInWords(stuffy[0].co2Ppm!.minutesAbove1000)}.`
       : (weatherLine ?? 'All quiet at home.'));
   return {
     headline: headline.slice(0, 140),

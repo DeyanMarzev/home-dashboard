@@ -11,6 +11,8 @@ import type { ReportDigest } from './digest.js';
 import { reportKindFor } from './service.js';
 import {
   apiReason,
+  digestForModel,
+  minutesInWords,
   plainReport,
   SYSTEM_PROMPT,
   writeReport,
@@ -70,10 +72,10 @@ describe('plainReport (no AI)', () => {
       headline: 'Bins tomorrow: Green, Black.',
       highlights: [
         'Today: light rain, 4–9 °C, 70% chance of rain.',
-        'Kitchen: CO₂ above 1000 ppm for 95 min (peak 1340 ppm).',
+        'Kitchen: CO₂ above 1000 ppm for 1 hour and 35 minutes (peak 1340 ppm).',
         'Rooms ranged 17.2–21.4 °C over the last 24 hours.',
         'Energy on 2026-11-29: 9.8 kWh electricity, 41.2 kWh gas (£5.12).',
-        'Boiler on for 212 min yesterday.',
+        'Boiler on for 3 hours and 32 minutes yesterday.',
       ],
       attention: ['Bins tomorrow: Green, Black.'],
       tip: null,
@@ -83,6 +85,25 @@ describe('plainReport (no AI)', () => {
   it('copes with an empty house', () => {
     const empty = digest({ rooms: [], energy: null, heating: null, water: null, today: null });
     expect(plainReport(empty)).toMatchObject({ headline: 'All quiet at home.', highlights: [] });
+  });
+});
+
+describe('durations in hours and minutes', () => {
+  it('writes minutes out in words', () => {
+    expect(minutesInWords(888)).toBe('14 hours and 48 minutes');
+    expect(minutesInWords(468)).toBe('7 hours and 48 minutes');
+    expect(minutesInWords(61)).toBe('1 hour and 1 minute');
+    expect(minutesInWords(120)).toBe('2 hours');
+    expect(minutesInWords(45)).toBe('45 minutes');
+    expect(minutesInWords(0)).toBe('0 minutes');
+    expect(minutesInWords(59.6)).toBe('1 hour');
+  });
+
+  it('gives the model durations in words, not numbers of minutes', () => {
+    const text = digestForModel(digest());
+    expect(text).toContain('"boilerMinutes":"3 hours and 32 minutes"');
+    expect(text).toContain('"minutesAbove1000":"1 hour and 35 minutes"');
+    expect(text).not.toMatch(/"[A-Za-z]*[Mm]inutes[A-Za-z0-9]*":\d/);
   });
 });
 
@@ -242,7 +263,7 @@ describe('reports end to end (PGlite)', () => {
     const report = ReportSchema.parse(res.json());
     expect(report).toMatchObject({ kind: 'daily', model: null });
     expect(report.attention).toContain("Vacuum isn't charging: Idle at 06:10");
-    expect(report.highlights.join(' ')).toMatch(/Kitchen: CO₂ above 1000 ppm for 60 min/);
+    expect(report.highlights.join(' ')).toMatch(/Kitchen: CO₂ above 1000 ppm for 1 hour \(/);
 
     const [stored] = await db.sql<{ digest: ReportDigest }[]>`select digest from reports`;
     expect(stored!.digest.rooms[0]).toMatchObject({
