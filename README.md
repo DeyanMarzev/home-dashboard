@@ -12,6 +12,19 @@ The data comes from many places, and some of it arrives days late (smart meters 
 
 Built for one household, not as a product. Shared in case the ideas or code are useful to someone building something similar.
 
+![The Overview page: indoor and outdoor temperature, humidity, CO₂, energy and water tiles with freshness badges, this morning's report, weather and heating](docs/screenshots/overview.png)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/rooms.png" alt="Rooms: each room's temperature, humidity and CO₂ with 24-hour charts" /></td>
+    <td><img src="docs/screenshots/heating.png" alt="Heating: the boiler's state, today's target temperatures and running time per day" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/weather.png" alt="Weather: conditions now, air quality, the next 24 hours and 7 days" /></td>
+    <td><img src="docs/screenshots/energy.png" alt="Energy: electricity and gas by hour and by day, a day behind" /></td>
+  </tr>
+</table>
+
 ## What it shows
 
 - **Overview**: the important numbers on one page, today's report, open alerts, weather, and the greenest time to run appliances (grid carbon intensity).
