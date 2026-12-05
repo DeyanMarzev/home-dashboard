@@ -111,3 +111,15 @@ Spec: `docs/11-reports.md` (owner's request, 28 Nov 2026). Built 28 Nov 2026.
 - Digest of the dashboard's own facts, Claude Haiku 5.5 writing a short report from it (plain fallback without a key or on any failure), stored in `reports` (migration `007`), pushed at 07:00 through the `daily_report` / `weekly_report` rules, shown on the Overview and the Reports page.
 
 **Done when:** with `ANTHROPIC_API_KEY` set, the owner's phone gets "Morning report" at 07:00 with a sensible headline, the Overview shows it, Sunday brings the weekly one instead, and switching the rule off in My alerts stops the push. Without the key, the plain report still arrives.
+
+## M14 · Washing machine (SmartThings)
+
+Spec: `docs/12-washing-machine.md` (owner's request, 5 Dec 2026). Planned, not built.
+
+1. Sign-in and capture tools, the `/smartthings/callback` page, the tokens folder mount. Then stop for the owner's sign-in and capture (`docs/12` §2, §3).
+2. Collector `smartthings`: cycles and state on entity `washing_machine`, `smartthings_auth`.
+3. Yellow wash boxes on the Misc calendar, washer status panel.
+4. `laundry_done` rule ("Washing done", everyone).
+5. Optional: fill in missed cycles from SmartThings' device history.
+
+**Done when:** `docs/12` §8 passes.
