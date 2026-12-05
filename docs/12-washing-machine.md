@@ -28,7 +28,7 @@ Expected on this model (**to confirm with the capture**, §3 step 1; Samsung cap
 
 ## 2. Signing in (one-time, owner)
 
-Owner steps: `docs/06` § 5i. Since the end of 2024, new SmartThings personal access tokens expire after 24 hours, so a token in `.env` doesn't last. The dashboard uses a private **OAuth-In app** (created with the SmartThings CLI, read-only scopes `r:devices:*` `r:locations:*`) and the authorization code flow once:
+Owner steps: `docs/06` § 5i. Since the end of 2024, new SmartThings personal access tokens expire after 24 hours, so a token in `.env` doesn't last. The dashboard uses a private **OAuth-In app** ("API Access" app since CLI 3.0, created with `smartthings smartapps:create`, read-only scopes `r:devices:*` `r:locations:*`) and the authorization code flow once:
 
 - `smartthings-token.js --link` saves a random `state` next to the tokens file and prints `https://api.smartthings.com/oauth/authorize?client_id=…&response_type=code&redirect_uri=…&scope=r:devices:*%20r:locations:*&state=…`.
 - SmartThings sends the browser to `SMARTTHINGS_REDIRECT_URI` (`https://home.deyan.uk/smartthings/callback`), on our own domain behind Cloudflare Access, so the code never goes to a third party. The web app's page on that route only shows the address to copy; the API's request log hides `code` and `state` values (`urlForLog`).

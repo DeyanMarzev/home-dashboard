@@ -315,12 +315,12 @@ To check the helper by hand: `docker compose exec collector node -e "fetch('http
 
 Spec: `docs/12-washing-machine.md`. A private, read-only SmartThings app and a one-time sign-in, about 10 minutes. SmartThings' personal access tokens now expire after a day, so this is the way that lasts.
 
-1. **Create the app** with the SmartThings CLI. On Windows, install `smartthings.msi` from the latest release at github.com/SmartThingsCommunity/smartthings-cli/releases (it needs no Node.js; the npm package needs Node 24.22.1 or newer; with Node 22 it stopped with "Invalid base URL undefined", probably for that reason). Elsewhere: `npm i -g @smartthings/cli` or Homebrew. Check `smartthings --version` matches the latest release, then run `smartthings apps:create`. It opens a browser to sign in to your Samsung account. Answer:
-   - app type **OAuth-In App**, display name `Home Dashboard` (any description and icon URL can stay empty);
+1. **Create the app** with the SmartThings CLI. On Windows, install `smartthings.msi` from the latest release at github.com/SmartThingsCommunity/smartthings-cli/releases (it needs no Node.js; the npm package needs Node 24.22.1 or newer; with Node 22 it stopped with "Invalid base URL undefined", probably for that reason). Elsewhere: `npm i -g @smartthings/cli` or Homebrew. Check `smartthings --version` matches the latest release (3.0.1 on 5 Dec 2026), then run `smartthings smartapps:create` (CLI 3.0 renamed `apps:*` to `smartapps:*` and OAuth-In apps to "API Access" apps). It opens a browser to sign in to your Samsung account. Answer:
+   - app type **API Access** (called OAuth-In App before CLI 3.0), display name `Home Dashboard`, your personal account if it asks which organisation (privacy policy URL, CORS domains, description and icon can stay empty);
    - scopes: tick **`r:devices:*`** and **`r:locations:*`** only;
    - redirect URI: **`https://home.deyan.uk/smartthings/callback`**.
 
-   It prints an **OAuth Client Id** and **OAuth Client Secret**, the secret only this once. In `.env` on the Pi:
+   If it doesn't ask for the scopes or the redirect URI, set them with `smartthings smartapps:oauth:update`. It prints a **Client Id** and **Client Secret**, the secret only this once. In `.env` on the Pi:
 
    ```bash
    SMARTTHINGS_CLIENT_ID=<client id>
