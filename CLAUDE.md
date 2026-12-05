@@ -22,7 +22,6 @@ A self-hosted dashboard for one house: room sensors (temperature, humidity, COâ‚
 | `docs/09-phone-app-and-notifications.md` | M11: installed phone app (PWA), users and roles, alert rules, Web Push |
 | `docs/10-extra-alerts.md` | Vacuum, Met Office weather warnings and new-device alerts on top of `docs/09` |
 | `docs/11-reports.md` | Morning (07:00) and Sunday weekly reports: the digest, the AI writer and its plain fallback |
-| `docs/12-washing-machine.md` | M14: Samsung washer-dryer via SmartThings: cycles on the Misc calendar, "Washing done" push |
 
 Work through `docs/07-build-plan.md` in order. Finish and verify one milestone before starting the next.
 

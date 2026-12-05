@@ -237,8 +237,8 @@ describe('request log', () => {
     const { Writable } = await import('node:stream');
     const { createLogger, urlForLog } = await import('./server.js');
     expect(urlForLog('/api/readings?series=1&bucket=1h')).toBe('/api/readings?series=1&bucket=1h');
-    expect(urlForLog('/smartthings/callback?code=abc&state=s1')).toBe(
-      '/smartthings/callback?code=REDACTED&state=REDACTED',
+    expect(urlForLog('/oauth/callback?code=abc&state=s1')).toBe(
+      '/oauth/callback?code=REDACTED&state=REDACTED',
     );
 
     const lines: string[] = [];
@@ -251,10 +251,10 @@ describe('request log', () => {
     const app = await buildServer(config({ auth: { disabled: true } }), {
       logger: createLogger('info', sink),
     });
-    await app.inject({ method: 'GET', url: '/smartthings/callback?code=SECRET-CODE&state=s1' });
+    await app.inject({ method: 'GET', url: '/oauth/callback?code=SECRET-CODE&state=s1' });
     await app.close();
     const log = lines.join('');
-    expect(log).toContain('/smartthings/callback?code=REDACTED');
+    expect(log).toContain('/oauth/callback?code=REDACTED');
     expect(log).not.toContain('SECRET-CODE');
   });
 });

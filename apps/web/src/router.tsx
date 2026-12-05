@@ -11,7 +11,6 @@ import { WifiPage } from './pages/Wifi.js';
 import { MiscPage } from './pages/Misc.js';
 import { ReportsPage } from './pages/Reports.js';
 import { SettingsPage } from './pages/Settings.js';
-import { SmartThingsCallbackPage } from './pages/SmartThingsCallback.js';
 
 export const router = createBrowserRouter([
   {
@@ -28,7 +27,6 @@ export const router = createBrowserRouter([
       { path: '/system', element: <SystemPage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/reports', element: <ReportsPage /> },
-      { path: '/smartthings/callback', element: <SmartThingsCallbackPage /> },
       { path: '*', element: <OverviewPage /> },
     ],
   },

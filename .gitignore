@@ -7,6 +7,3 @@ coverage/
 
 # ESP32 firmware secrets (Wi-Fi, MQTT, Telegram): never committed
 firmware/**/secrets.h
-
-# SmartThings tokens when signing in from a dev machine (docs/12 §2)
-.smartthings/

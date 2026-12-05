@@ -53,18 +53,6 @@ const EnvSchema = z.object({
     z.string().url().default('http://localhost:8080'),
   ),
 
-  // Samsung SmartThings (washing machine, docs/12 §2): the private OAuth-In app's client and
-  // redirect URI. Secrets: never logged. The rotating tokens live in SMARTTHINGS_TOKEN_FILE
-  // (compose: $DATA_DIR/smartthings/tokens.json), not here.
-  SMARTTHINGS_CLIENT_ID: optionalString,
-  SMARTTHINGS_CLIENT_SECRET: optionalString,
-  SMARTTHINGS_REDIRECT_URI: z.preprocess(
-    blankToUndefined,
-    z.url({ protocol: /^https$/ }).optional(),
-  ),
-  SMARTTHINGS_DEVICE_ID: optionalString,
-  SMARTTHINGS_TOKEN_FILE: optionalString,
-
   // The outside check (docs/06 § 11): healthchecks.io ping URL. Holds a secret id: never logged.
   HEALTHCHECK_PING_URL: z.preprocess(blankToUndefined, z.url({ protocol: /^https$/ }).optional()),
 
