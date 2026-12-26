@@ -59,6 +59,19 @@ describe('parseSensorMessage', () => {
     ).toHaveLength(2);
   });
 
+  it("reads a battery sensor's charge", () => {
+    expect(parse(messages[5]!.topic, messages[5]!.payload)).toEqual([
+      {
+        metric: 'battery',
+        entity: 'office',
+        unit: '%',
+        valueType: 'gauge',
+        ts: receivedAt,
+        value: 87,
+      },
+    ]);
+  });
+
   it('produces readings that pass validation for every fixture', () => {
     for (const m of messages)
       for (const r of parse(m.topic, m.payload))

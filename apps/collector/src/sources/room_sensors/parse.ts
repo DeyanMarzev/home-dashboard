@@ -7,6 +7,7 @@ export const SENSOR_METRICS: Record<string, string> = {
   humidity: '%',
   co2: 'ppm',
   pressure: 'hPa',
+  battery: '%', // battery-powered sensors: charge left
 };
 
 /** Readings further from "now" than this are rejected (e.g. an ESP32 that never got NTP time). */

@@ -6,6 +6,7 @@ export const ROOM_METRICS = [
   'co2',
   'pressure',
   'target_temperature',
+  'battery',
 ] as const;
 export type RoomMetric = (typeof ROOM_METRICS)[number];
 

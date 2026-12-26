@@ -217,6 +217,7 @@ function RoomCard({
   const rh = room.metrics.humidity?.value ?? null;
   const co2 = room.metrics.co2?.value ?? null;
   const target = room.metrics.target_temperature?.value ?? null;
+  const battery = room.metrics.battery?.value ?? null;
   const highCo2 = co2 !== null && co2 >= CO2_THRESHOLD_PPM;
   const tStats = stats(history.temperature);
   const advice = roomAdvice({
@@ -242,6 +243,7 @@ function RoomCard({
         <span className="small muted">
           {room.kind === 'thermostat' ? 'Nest thermostat' : 'Sensor'} ·{' '}
           {room.lastTs ? formatAgo(room.lastTs, now) : 'no data yet'}
+          {battery !== null && ` · battery ${formatNumber(battery)} %`}
         </span>
       </div>
       <div className="room-values">

@@ -28,7 +28,7 @@ Built for one household, not as a product. Shared in case the ideas or code are 
 ## What it shows
 
 - **Overview**: the important numbers on one page, today's report, open alerts, weather, and the greenest time to run appliances (grid carbon intensity).
-- **Rooms**: temperature, humidity, CO₂ and pressure per room, from ESP32 sensors over MQTT (firmware in `firmware/room-sensor/`).
+- **Rooms**: temperature, humidity, CO₂ and pressure per room, from ESP32 sensors over MQTT (firmware in `firmware/room-sensor/`, and `firmware/room-sensor-battery/` for a battery-powered one).
 - **Heating**: the Nest thermostat (target, humidity, when the boiler ran).
 - **Energy**: half-hourly electricity and gas from the smart meters, with costs from the tariff.
 - **Water**: hourly use from the water company's account, with a night-time leak check.

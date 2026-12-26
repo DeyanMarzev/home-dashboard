@@ -29,6 +29,7 @@ describe('buildRooms', () => {
     item('room_sensors', 'temperature', 'living_room', 20.6),
     item('room_sensors', 'co2', 'living_room', 780),
     item('room_sensors', 'wifi_rssi', 'living_room', -48),
+    item('room_sensors', 'battery', 'living_room', 87),
     item('room_sensors', 'temperature', 'bedroom', 19.1, '2026-11-06T13:40:00Z'),
     item('nest', 'temperature', 'hallway', 20.4),
     item('nest', 'target_temperature', 'hallway', 20.5),
@@ -39,7 +40,7 @@ describe('buildRooms', () => {
     expect(rooms.map((r) => [r.name, r.kind, Object.keys(r.metrics).sort().join(',')])).toEqual([
       ['Bedroom', 'sensor', 'temperature'],
       ['Kitchen', 'sensor', 'humidity'],
-      ['Living room', 'sensor', 'co2,temperature'],
+      ['Living room', 'sensor', 'battery,co2,temperature'],
       ['Hallway', 'thermostat', 'target_temperature,temperature'],
     ]);
   });

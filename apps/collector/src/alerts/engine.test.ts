@@ -82,6 +82,7 @@ describe('config/alerts.yaml', () => {
       expect.arrayContaining([
         'co2_high',
         'room_cold',
+        'sensor_battery_low',
         'vacuum_not_charging',
         'vacuum_battery_low',
         'roborock_auth',

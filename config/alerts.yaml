@@ -47,6 +47,20 @@ rules:
     link: /rooms
     defaults: { audience: none, minLevel: warning }
 
+  - id: sensor_battery_low # battery-powered room sensors (firmware/room-sensor-battery)
+    group: air
+    name: Room sensor battery low
+    resolvedName: Room sensor battery OK
+    type: threshold
+    match: { metric: battery, sources: [room_sensors] }
+    direction: below
+    warning: { level: 20, for: 1h }
+    alert: { level: 10, for: 1h }
+    clear: { level: 30, for: 10m }
+    advice: Charge the sensor over USB-C.
+    link: /rooms
+    defaults: { audience: admins, minLevel: warning }
+
   # --- Heating -------------------------------------------------------------------------
   - id: room_cold
     group: heating

@@ -18,5 +18,15 @@
     "note": "Offset timestamp",
     "topic": "home/sensors/bedroom/pressure",
     "payload": "{\"value\": 1012.8, \"ts\": \"2026-11-06T13:41:00+00:00\", \"rssi\": -67}"
+  },
+  {
+    "note": "Battery sensor (firmware/room-sensor-battery): no ts, rssi on the temperature",
+    "topic": "home/sensors/office/temperature",
+    "payload": "{\"value\":20.84,\"rssi\":-61}"
+  },
+  {
+    "note": "Battery sensor: charge left",
+    "topic": "home/sensors/office/battery",
+    "payload": "{\"value\":87}"
   }
 ]

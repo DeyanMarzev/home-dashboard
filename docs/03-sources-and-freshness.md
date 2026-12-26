@@ -170,13 +170,14 @@ interface CollectorContext {
 
 - Topic `home/sensors/<entity>/<metric>`, payload JSON `{ "value": 20.6, "ts": "2026-11-06T13:41:00Z", "rssi": -48 }`. `ts` optional (default: receive time). `rssi` becomes a `wifi_rssi` series for that entity (feeds the Wi-Fi "signal by room" panel).
 - Also accepted: a bare number payload (`20.6`), common in ESP32 firmware.
-- Units are fixed per metric: `temperature` °C, `humidity` %, `co2` ppm, `pressure` hPa. Unknown metrics are rejected.
+- Units are fixed per metric: `temperature` °C, `humidity` %, `co2` ppm, `pressure` hPa, `battery` % (battery-powered sensors: charge left; shown on the room's card, and `sensor_battery_low` in `config/alerts.yaml` warns). Unknown metrics are rejected.
 - Rejected and logged (grouped per reason at each flush), never stored: bad topics, non-snake_case entities, non-JSON, `ts` without a zone, `ts` more than 5 min in the future or 7 days in the past (a sensor that never got NTP time), `rssi` outside −120…0.
 - Clients connect with MQTT 3.1.1, the most widely supported version; Mosquitto accepts 3.1.1 and 5. Sensors use `MQTT_SENSOR_USERNAME` (publish-only on `home/sensors/#`).
 - Writes are batched every 1 s. If the database is down, up to 20,000 readings are kept and retried; beyond that the oldest are dropped and the drop is reported in `collector_runs`.
 - **Fake sensor** (`apps/collector/src/tools/fake-sensor.ts`, built into the collector image rather than `scripts/` so it can run on the Pi): publishes realistic values for `living_room`, `kitchen`, `bedroom` every 30 s through the same topic contract. Local: `pnpm fake-sensor`. Pi: `docker compose --profile fake up -d fake-sensor`. To test alerts, `--co2-spike <room> [--ppm 1600] [--minutes 20]` holds one room's CO₂ there, then lets it fall back (any room name, e.g. `bedroom`); on the Pi: `docker compose --profile fake run --rm fake-sensor node dist/tools/fake-sensor.js --co2-spike bedroom --ppm 1600 --minutes 30`.
 - Entities from the mockup: `living_room`, `kitchen`, `bedroom`. Metrics: `temperature`, `humidity`, `co2`, `pressure`.
 - Hardware (2026-11-14): ESP32 + BME280 (temperature, humidity, pressure) + SenseAir S8 (CO₂) + TFT screen + Telegram bot, in the kitchen. Firmware in `firmware/room-sensor/` (Arduino IDE): publishes every 30 s per this contract with the sensors' MQTT login, `rssi` on the temperature message, `ts` once NTP has answered; never blocks on Wi-Fi/MQTT/Telegram. Secrets in its git-ignored `secrets.h`.
+- Battery hardware (2026-12-24): Adafruit Feather ESP32-S2 + Adafruit STCC4/SHT41 (CO₂, temperature, humidity) + LiPo, for the office. Firmware in `firmware/room-sensor-battery/`: deep-sleeps and publishes every 2 minutes, inside the 5-minute Live window with one lost report to spare. Sends no `ts`. The source stays Live while any sensor reports, so one stopped sensor shows on its own readings' badges, not as a `source_late` event.
 
 ### pi_stats (local): live
 

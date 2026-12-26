@@ -288,6 +288,8 @@ grep '^MQTT_SENSOR_' .env
 
 Put those in the sketch's `secrets.h` with the Wi-Fi and Telegram details, flash it from the Arduino IDE, and within a minute the room appears on the Overview and the Rooms page. To watch readings arrive: `docker compose logs -f collector | grep room_sensors` (rejected messages are logged with the reason).
 
+The battery sensor (Feather ESP32-S2 + STCC4/SHT41) has its own firmware and README in `firmware/room-sensor-battery/`, with the same MQTT login. Deploy the dashboard first (`docker compose up -d --build`): older versions reject its `battery` readings.
+
 ## 5h. Roborock vacuum
 
 The `roborock` container (docs/01, docs/03 § roborock) signs in to the Roborock account once with a code Roborock emails; the saved session goes in `$DATA_DIR/roborock` (a token, not the password). One command per paste:
