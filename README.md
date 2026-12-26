@@ -73,6 +73,7 @@ Development (needs Node.js 22.12+, pnpm and Docker):
 
 ```bash
 pnpm install
+git config core.hooksPath scripts/git-hooks   # refuse commits and pushes that contain your secrets
 cp .env.example .env        # every setting is described in it
 pnpm dev:services           # PostgreSQL + TimescaleDB and Mosquitto in Docker
 pnpm dev                    # api, web app and collector
