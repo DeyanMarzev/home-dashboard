@@ -5,8 +5,10 @@
 // dashboard's MQTT broker (docs/03 § room_sensors), deep sleep. No "ts" is sent: readings are
 // seconds old, so the dashboard uses the arrival time and the sensor needs no clock.
 //
-// The STCC4 calibrates itself from its own history, so it must stay powered while the ESP32
-// sleeps (see sensorPowerCycle) and must never be more than 10 minutes between readings.
+// The STCC4 calibrates itself from its own history, so it stays powered and measuring (once a
+// second, about 1 mA) while the ESP32 sleeps: see sensorPowerCycle. Don't switch it to single
+// shots with sleep in between to save that: on 26-27 Dec 2026 the readings jumped from matching
+// the kitchen's SenseAir S8 to 1,000-1,500 ppm too high as soon as it did.
 //
 // Setup: copy secrets.example.h to secrets.h and fill it in; see README.md.
 
@@ -37,19 +39,11 @@ const float TEMP_OFFSET_C = 0.0;
 // 100 mAh 0x08 · 200 0x0B · 500 0x10 · 1000 0x19 · 2000 0x2D · 3000 0x36
 const uint16_t BATTERY_SIZE_CODE = 0x2D;
 
-// The STCC4 needs up to 12 h of continuous measuring after its first power-up. The ESP32 still
-// sleeps between reports meanwhile; the sensor itself draws about 1 mA.
-const uint32_t WARM_UP_S = 12UL * 3600;
-
-static_assert(REPORT_EVERY_S >= 5 && REPORT_EVERY_S <= 600, "the STCC4 needs a reading every 5 to 600 s");
-
 // ---- State ----------------------------------------------------------------------------------
 
 // Survives deep sleep, not a reset or power loss.
 RTC_DATA_ATTR struct {
   bool sensorReady;      // powered, checked and measuring
-  bool continuous;       // still in the 12 h warm-up
-  uint32_t warmUpWakes;  // reports made during the warm-up
   uint8_t sensorFails;   // in a row
   uint8_t networkFails;  // in a row
   uint32_t wakes;
@@ -74,10 +68,7 @@ PubSubClient mqtt(net);
 
 const uint8_t STCC4_ADDRESS = 0x64;
 const uint16_t CMD_START_CONTINUOUS = 0x218B;
-const uint16_t CMD_STOP_CONTINUOUS = 0x3F86;
 const uint16_t CMD_READ_MEASUREMENT = 0xEC05;
-const uint16_t CMD_SINGLE_SHOT = 0x219D;
-const uint16_t CMD_SLEEP = 0x3650;
 const uint16_t CMD_CONDITION = 0x29BC;
 const uint16_t CMD_PRODUCT_ID = 0x365B;
 const uint32_t STCC4_PRODUCT_ID = 0x0901018A;
@@ -112,13 +103,6 @@ bool stcc4Read(uint16_t command, uint16_t *words, int count) {
     words[i] = (b[0] << 8) | b[1];
   }
   return true;
-}
-
-void stcc4Wake() {
-  Wire.beginTransmission(STCC4_ADDRESS);
-  Wire.write((uint8_t)0x00);  // never acknowledged, so the result means nothing
-  Wire.endTransmission();
-  delay(6);
 }
 
 /** Saturation vapour pressure (hPa), Magnus formula. */
@@ -166,7 +150,7 @@ void sensorPowerCycle() {
   delay(50);
 }
 
-/** After a reset or battery change (about 50 s): check the sensor and start its warm-up. */
+/** After a reset or battery change (about 50 s): check the sensor and start it measuring. */
 bool sensorStart() {
   uint16_t id[2] = {0, 0};
   bool found = stcc4Read(CMD_PRODUCT_ID, id, 2);
@@ -181,8 +165,6 @@ bool sensorStart() {
   if (!stcc4Command(CMD_START_CONTINUOUS)) return false;
   Serial.println("Measuring. The first 20 s are a fixed 390 ppm, so waiting for them to pass...");
   delay(25000);
-  rtc.continuous = true;
-  rtc.warmUpWakes = 0;
   rtc.sensorReady = true;
   return true;
 }
@@ -196,27 +178,7 @@ void measure() {
     Wire.begin();
   }
 
-  bool ok;
-  if (rtc.continuous) {
-    ok = stcc4Measurement();
-    if (++rtc.warmUpWakes >= WARM_UP_S / REPORT_EVERY_S && stcc4Command(CMD_STOP_CONTINUOUS)) {
-      delay(1250);
-      stcc4Command(CMD_SLEEP);
-      delay(2);
-      rtc.continuous = false;
-    }
-  } else {
-    stcc4Wake();
-    ok = stcc4Command(CMD_SINGLE_SHOT);
-    if (ok) {
-      delay(510);
-      ok = stcc4Measurement();
-    }
-    stcc4Command(CMD_SLEEP);
-    delay(2);
-  }
-
-  if (ok) rtc.sensorFails = 0;
+  if (stcc4Measurement()) rtc.sensorFails = 0;
   else if (++rtc.sensorFails >= 3) {  // power-cycle it and start again at the next wake
     rtc.sensorFails = 0;
     rtc.sensorReady = false;

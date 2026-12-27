@@ -36,23 +36,23 @@ The USB port disappears whenever the board sleeps. That's normal: repeat step 3 
 
 At the top of the sketch: `ROOM` (snake_case), `REPORT_EVERY_S`, `TEMP_OFFSET_C`, and
 `BATTERY_SIZE_CODE` (only for Feathers with the older LC709203F gauge; the back of the board says
-which). The STCC4 needs a reading at least every 10 minutes, and the dashboard marks a room sensor
-as stopped after 5.
+which). The dashboard marks a room sensor as stopped after 5 minutes.
 
 ## Getting good CO₂ readings
 
 The STCC4 calibrates itself, assuming the lowest level it meets is fresh air (about 400 ppm).
 
-- **First 12 hours:** it measures continuously to settle in. CO₂ can be well off until then.
+- **First 12 hours:** it's settling in. CO₂ can be well off until then.
 - **After that, and about once a week:** let it meet fresh air, by airing the room well or putting
   it by an open window for a while (not below 10 °C).
-- Any reset or flat battery starts the 12 hours again.
+- After a reset or flat battery, allow an hour for it to settle again.
 - Accuracy is ±(100 ppm + 10 %), so expect it to differ from the kitchen's SenseAir S8.
 - It works by heat conduction through air, so other gases can also shift it.
 
 ## Behaviour
 
-- The sensor stays powered while the ESP32 sleeps, because its calibration history needs it.
+- The sensor stays powered and keeps measuring (about 1 mA) while the ESP32 sleeps. Its low-power
+  single-shot mode isn't used: it read 1,000-1,500 ppm too high here (27 December 2026).
 - If Wi-Fi or the Pi is down 5 times running, it tries only every 10 minutes until it's back.
   Readings from an outage aren't kept.
 - If the sensor fails 3 times running, it's switched off and on and started again.
